@@ -1,4 +1,4 @@
-package org.webteam.hgucgv.repository;
+package org.webteam.hgucgv.payment.repository;
 
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;

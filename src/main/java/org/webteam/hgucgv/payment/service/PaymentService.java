@@ -1,4 +1,4 @@
-package org.webteam.hgucgv.service;
+package org.webteam.hgucgv.payment.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,11 +10,11 @@ import org.webteam.hgucgv.reservation.entity.Reservation;
 import org.webteam.hgucgv.reservation.entity.ReservationSeat;
 import org.webteam.hgucgv.reservation.entity.ReservationStatus;
 import org.webteam.hgucgv.reservation.entity.SessionSeat;
-import org.webteam.hgucgv.repository.PaymentRepository;
-import org.webteam.hgucgv.repository.ReservationSeatRepository;
-import org.webteam.hgucgv.toss.TossPaymentClient;
-import org.webteam.hgucgv.toss.TossPaymentException;
-import org.webteam.hgucgv.toss.TossPaymentResponse;
+import org.webteam.hgucgv.payment.repository.PaymentRepository;
+import org.webteam.hgucgv.payment.repository.ReservationSeatRepository;
+import org.webteam.hgucgv.payment.toss.TossPaymentClient;
+import org.webteam.hgucgv.payment.toss.TossPaymentException;
+import org.webteam.hgucgv.payment.toss.TossPaymentResponse;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;

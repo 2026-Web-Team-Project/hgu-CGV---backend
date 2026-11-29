@@ -4,7 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import org.webteam.hgucgv.dto.PaymentConfirmRequest;
 import org.webteam.hgucgv.dto.ReservationResponse;
-import org.webteam.hgucgv.service.PaymentService;
+import org.webteam.hgucgv.payment.service.PaymentService;
 
 /*
  * [리뷰] 결제 REST API 컨트롤러.

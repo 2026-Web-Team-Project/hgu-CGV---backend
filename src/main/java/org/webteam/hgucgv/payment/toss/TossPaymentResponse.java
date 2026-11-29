@@ -1,4 +1,4 @@
-package org.webteam.hgucgv.toss;
+package org.webteam.hgucgv.payment.toss;
 
 /*
  * Toss 승인/취소 API 응답(Payment 객체) 중에서 우리가 쓰는 필드만 받는 DTO.
