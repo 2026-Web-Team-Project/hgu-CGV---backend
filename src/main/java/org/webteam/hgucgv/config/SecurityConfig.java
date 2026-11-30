@@ -21,11 +21,19 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http)throws Exception{
         http.authorizeHttpRequests(auth->auth
                 /*누구나 접근 가능한 URL*/
-                .requestMatchers("/" ,"/error").permitAll()
+                        .requestMatchers(
+                                "/",
+                                "/error",
+                                "/assets/**",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/favicon.ico"
+                        ).permitAll()
                 /*관리자만 접근할 수 있는 URL + ClubAdmin을 통한 권한 검사가 추가로 필요하다는 주석 작성*/
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                 /*나머지 URL은 로그인이 필요*/
-                .anyRequest().authenticated()
+                        .anyRequest().authenticated()
                 /*Google OAuth2/OIDC 로그인을 기본 설정으로 활성화*/
         ).oauth2Login(Customizer.withDefaults());
 
