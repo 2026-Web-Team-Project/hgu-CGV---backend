@@ -12,6 +12,7 @@ public class SecurityConfig {
 
     @Bean
     //메서드가 반환하는 객체를 Spring이 관리하도록 등록하는 것
+    // Google 로그인에 성공하면 Spring Security가 Authentication을 생성하고 SecurityContext에 보관
     /*
     HttpSecurity는 보안 규칙을 만드는 도구이고, SecurityFilterChain은 그 규칙을 바탕으로 만들어진 결과
     authorizeHttpRequests() : HTTP 요청별 접근 권한을 설정하는 메서드
