@@ -2,6 +2,8 @@ package org.webteam.hgucgv.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.webteam.hgucgv.toss.TossPaymentException;
@@ -15,6 +17,23 @@ import java.util.Map;
  */
 @RestControllerAdvice(assignableTypes = PaymentController.class)
 public class PaymentExceptionHandler {
+
+    // 두 사람이 같은 좌석을 동시에 잡으면 SessionSeat @Version 충돌 → 늦은 쪽은 409
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, String>> handleSeatRace(ObjectOptimisticLockingFailureException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("code", "SEAT_TAKEN", "message", "다른 사용자가 먼저 선택한 좌석이 있습니다. 좌석을 다시 선택해 주세요."));
+    }
+
+    // @Valid 검사 실패 (좌석 미선택, 7석 이상 등) → 400
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException e) {
+        String message = e.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(err -> err.getField() + ": " + err.getDefaultMessage())
+                .orElse("요청 값이 올바르지 않습니다.");
+        return ResponseEntity.badRequest().body(Map.of("code", "INVALID_REQUEST", "message", message));
+    }
 
     // Toss 가 승인/취소를 거절한 경우 → 400 + Toss 에러 코드 그대로 전달
     @ExceptionHandler(TossPaymentException.class)
