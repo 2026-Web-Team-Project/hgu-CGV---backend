@@ -1,6 +1,8 @@
 package org.webteam.hgucgv.user.entity;
 
 import jakarta.persistence.*;
+import org.webteam.hgucgv.club.entity.Club;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -37,6 +39,10 @@ public class User {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "club_id")
+    private Club club;
 
     protected User() {
     }

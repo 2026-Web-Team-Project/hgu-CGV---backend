@@ -94,6 +94,14 @@ export function reserveSeats({performanceId,sessionId,seats,userId}) {
   const item={id:`RSV-${Date.now()}-${Math.floor(Math.random()*1000)}`,userId,performanceId,sessionId,date:slot.date,seats:[...seats],status:'CONFIRMED',createdAt:new Date().toISOString()};
   put(K.reservations,[item,...getReservations()]); return item;
 }
+
+export function saveConfirmedReservation({performanceId,sessionId,seats,userId,orderId,amount}) {
+  const items=getReservations();
+  if (orderId && items.some(r=>r.orderId===orderId)) return null;
+  const slot=locateSession(getPerformance(performanceId),sessionId);
+  const item={id:orderId||`RSV-${Date.now()}-${Math.floor(Math.random()*1000)}`,orderId:orderId||null,amount:Number(amount)||0,userId,performanceId,sessionId,date:slot?.date,seats:[...(seats||[])],status:'CONFIRMED',createdAt:new Date().toISOString()};
+  put(K.reservations,[item,...items]); return item;
+}
 export function cancelReservation(id,userId) {
   const items=getReservations(); const item=items.find(r=>r.id===id);
   if (!item || item.userId!==userId) throw new Error('취소할 수 없는 예매입니다.');
