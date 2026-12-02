@@ -1,3 +1,4 @@
+
 package org.webteam.hgucgv.user.security;
 
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
@@ -6,30 +7,30 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
+import org.webteam.hgucgv.user.service.UserService;
 
 import java.util.Locale;
 
 @Service
 public class SchoolOidcUserService extends OidcUserService {
 
-    /*
-    loadUser() : OIDC 사용자 정보를 불러오는 메서드
-    super.loadUser(userRequest) : Spring Security의 기존 사용자 정보 조회 기능 실행
-    oidcUser : Google에서 인증한 사용자 정보
-    return oidcUser : 검증을 통과한 사용자 정보를 반환
-     */
+    private final UserService userService;
+
+    public SchoolOidcUserService(UserService userService) {
+        this.userService = userService;
+    }
+
     @Override
     public OidcUser loadUser(OidcUserRequest userRequest)
             throws OAuth2AuthenticationException {
 
-        // 1. Google에서 인증된 사용자 정보 가져오기
+        // 1. Google 사용자 정보 가져오기
         OidcUser oidcUser = super.loadUser(userRequest);
 
-        // 2. 사용자 이메일 및 이메일 인증 여부 확인
+        // 2. 이메일 및 이메일 인증 여부 확인
         String email = oidcUser.getEmail();
         Boolean emailVerified = oidcUser.getEmailVerified();
 
-        // 3. Google이 검증한 이메일인지 확인
         if (!Boolean.TRUE.equals(emailVerified)) {
             throw new OAuth2AuthenticationException(
                     new OAuth2Error("email_not_verified"),
@@ -37,7 +38,6 @@ public class SchoolOidcUserService extends OidcUserService {
             );
         }
 
-        // 4. 이메일이 존재하는지 확인
         if (email == null || email.isBlank()) {
             throw new OAuth2AuthenticationException(
                     new OAuth2Error("email_missing"),
@@ -45,7 +45,7 @@ public class SchoolOidcUserService extends OidcUserService {
             );
         }
 
-        // 5. 학교 이메일인지 확인
+        // 3. 학교 이메일 검증
         String normalizedEmail = email.toLowerCase(Locale.ROOT);
 
         boolean isSchoolEmail =
@@ -59,7 +59,28 @@ public class SchoolOidcUserService extends OidcUserService {
             );
         }
 
-        // 6. 검증을 통과한 사용자 정보 반환
+        // 4. Google 사용자 정보 추출
+        String googleSub = oidcUser.getSubject();
+        String name = oidcUser.getFullName();
+
+        if (name == null || name.isBlank()) {
+            name = normalizedEmail.substring(
+                    0, normalizedEmail.indexOf("@")
+            );
+        }
+
+        if (name.length() > 50) {
+            name = name.substring(0, 50);
+        }
+
+        // 5. DB 사용자 등록 또는 기존 사용자 조회
+        userService.registerIfAbsent(
+                googleSub,
+                normalizedEmail,
+                name
+        );
+
+        // 6. 검증을 통과한 OIDC 사용자 반환
         return oidcUser;
     }
 }

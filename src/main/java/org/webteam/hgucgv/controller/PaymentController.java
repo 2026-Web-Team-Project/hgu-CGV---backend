@@ -9,7 +9,7 @@ import org.webteam.hgucgv.dto.PaymentConfirmRequest;
 import org.webteam.hgucgv.dto.ReservationRequest;
 import org.webteam.hgucgv.dto.ReservationResponse;
 import org.webteam.hgucgv.dto.SeatResponse;
-import org.webteam.hgucgv.service.PaymentService;
+import org.webteam.hgucgv.payment.service.PaymentService;
 
 import java.time.LocalDateTime;
 import java.util.List;
