@@ -1,4 +1,4 @@
-package org.webteam.hgucgv.repository;
+package org.webteam.hgucgv.payment.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.webteam.hgucgv.reservation.entity.ReservationSeat;

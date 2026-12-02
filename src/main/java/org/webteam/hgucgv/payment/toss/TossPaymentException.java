@@ -1,4 +1,4 @@
-package org.webteam.hgucgv.toss;
+package org.webteam.hgucgv.payment.toss;
 
 /*
  * Toss API 가 실패 응답을 줬을 때 던지는 예외.
