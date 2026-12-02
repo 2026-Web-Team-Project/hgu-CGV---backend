@@ -1,4 +1,4 @@
-import {getUser, logout, getVenue, seatIds} from './store.js';
+import {getUser, getVenue, seatIds} from './store.js';
 
 export function safe(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -40,22 +40,22 @@ export const icon = (name, size = 19) => {
 export function renderHeader(active = '') {
     const user = getUser(), holder = document.querySelector('#site-header');
     if (!holder) return;
-    const profile = user ? `<span class="who">${icon('user', 17)} ${safe(user.name)}${user.role === 'ADMIN' ? ` <span class="admin-identity">(${safe(user.clubName)} 관리자)</span>` : ''}</span>` : '';
+    const profile = user ? `<span class="who">${icon('user', 17)} ${safe(user.name)}</span>` : '';
     holder.innerHTML = `<header class="site-header"><div class="header-inner">
    <a class="wordmark" href="index.html" aria-label="핸동 클럽박스 메인">HANDONG<span>CLUBBOX</span><i></i></a>
    <span class="wordmark-description">한동대학교 동아리 공연 예매</span>
    <nav class="header-links" aria-label="주 메뉴">${user ? `<a class="${active === 'mypage' ? 'active' : ''}" href="mypage.html">내 예매 내역</a>` : ''}</nav>
-   <div class="header-actions">${profile}${user ? `<button class="link-action" id="logout-btn">로그아웃</button>` : `<a class="link-action" href="login.html">로그인</a><a class="btn btn-primary btn-sm" href="login.html?mode=signup">회원가입</a>`}</div>
+   <div class="header-actions">${profile}${user ? `<button class="link-action" id="logout-btn">로그아웃</button>` : `<a class="link-action" href="login.html">로그인</a>`}</div>
  </div></header>`;
     document.getElementById('logout-btn')?.addEventListener('click', () => {
-        logout();
-        location.href = 'index.html';
+        // Spring Security 기본 GET /logout 화면에서 실제 서버 세션 종료를 확인한다.
+        location.href = '/logout';
     });
 }
 
 export function renderFooter() {
     const f = document.querySelector('#site-footer');
-    if (f) f.innerHTML = `<footer class="site-footer"><div class="container"><strong>HANDONG<span>CLUBBOX</span></strong><span>한동대학교 동아리 공연 예매 프론트엔드 데모 · 실제 예매 및 결제는 진행되지 않습니다.</span></div></footer>`;
+    if (f) f.innerHTML = `<footer class="site-footer"><div class="container"><strong>HANDONG<span>CLUBBOX</span></strong><span>한동대학교 동아리 공연 예매 서비스</span></div></footer>`;
 }
 
 export function toast(message, type = 'info') {
