@@ -63,5 +63,8 @@ public class User {
     public String getSchoolEmail() { return schoolEmail; }
     public String getName() { return name; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public Club getClub() {
+        return club;
+    }
 
 }

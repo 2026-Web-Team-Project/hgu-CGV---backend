@@ -4,7 +4,7 @@ import {
     locateSession,
     niceDate,
     getUser,
-    saveConfirmedReservation
+    loadUser
 } from '../store.js';
 import {
     params,
@@ -17,12 +17,13 @@ import {
     go
 } from '../ui.js';
 
+await loadUser();
 renderHeader();
 renderFooter();
 const MAX_SEATS = 6;
 const tossClientKey = document.querySelector('meta[name="toss-client-key"]')?.content || '';
 const q = params();
-const id = q.get('id') || 'echo', p = getPerformance(id),
+const id = q.get('id'), p = getPerformance(id),
     sessionId = q.get('session') || p?.dates?.[0]?.sessions?.[0]?.id, slot = locateSession(p, sessionId),
     root = document.querySelector('#seats-content');
 const won = n => Number(n) ? Number(n).toLocaleString('ko-KR') + '원' : '무료';
@@ -74,13 +75,6 @@ async function showSuccess() {
         const info = loadPending(orderId);
         clearPending();
 
-        const user = getUser();
-        if (user) {
-            saveConfirmedReservation({
-                performanceId: id, sessionId, seats: info?.seats ?? [], userId: user.id,
-                orderId: result.orderId, amount: result.amount
-            });
-        }
         resultBox(`${icon('ticket', 26)} 예매가 완료되었습니다`,
             `<div class="checkout-item"><span>공연명</span><strong>${safe(p.title)}</strong></div>
              <div class="checkout-item"><span>날짜 / 회차</span><strong>${niceDate(slot.date)} · ${safe(slot.session.label)} ${safe(slot.session.time)}</strong></div>
@@ -119,7 +113,7 @@ async function init() {
     const map = document.querySelector('#seat-map'), chosen = document.querySelector('#chosen-seats'),
         count = document.querySelector('#seat-count'), btn = document.querySelector('#book-btn');
 
-    // DB 회차 찾기 (공연 화면이 localStorage 데모라서 공연명 + 시작 시각으로 연결)
+    // DB 회차 찾기 (서버 공연 상세 API 연결 전 임시 조회 경로)
     let dbSession;
     try {
         dbSession = await api(`/api/sessions/lookup?title=${encodeURIComponent(p.title)}&startAt=${encodeURIComponent(`${slot.date}T${slot.session.time}`)}`);
@@ -244,8 +238,7 @@ async function init() {
                 // 무료 공연: 결제 없이 바로 확정
                 // 서버가 orderId 없이 응답했다 = Payment 를 만들지 않고 예약을 바로 CONFIRMED 로 확정했다는 뜻
                 // (ReservationResponse.withoutPayment). 결제창 단계가 없으므로 여기서 바로 마이페이지용 기록을 남긴다.
-                // orderId 를 넘기지 않으므로 마이페이지 취소 시 서버 환불 호출 없이 화면에서만 취소된다.
-                saveConfirmedReservation({performanceId: id, sessionId, seats: seatCodes, userId: getUser().id, amount: 0});
+                // 무료 예매도 서버 DB가 유일한 기록 원본이다.
                 toast(`예매가 완료되었습니다. (${seatCodes.join(', ')})`);
                 selected = [];
                 await loadSeats();

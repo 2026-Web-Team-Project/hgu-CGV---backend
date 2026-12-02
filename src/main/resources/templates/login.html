@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>로그인 | HANDONG CLUBBOX</title>
+    <title>Google 로그인 | HANDONG CLUBBOX</title>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
@@ -11,18 +11,11 @@
 <main class="auth-page">
     <section class="panel auth-card">
         <div class="eyebrow">HANDONG CLUBBOX</div>
-        <h1 id="auth-title">로그인</h1>
-        <p>모든 사용자는 동일한 화면에서 로그인합니다.<br>공연 관리 권한은 등록된 계정에만 자동으로 부여됩니다.</p>
-        <form id="login-form">
-            <div class="field"><label for="username">이름</label><input class="input" id="username" value="명수호"
-                                                                      maxlength="20" autocomplete="name" required></div>
-            <div class="field"><label for="student-id">학번</label><input class="input" id="student-id" value="22300253"
-                                                                        maxlength="12" inputmode="numeric"
-                                                                        autocomplete="username" required></div>
-            <button class="btn btn-primary btn-block" id="login-submit" type="submit">로그인</button>
-        </form>
-        <p class="text-note" style="margin:14px 0 0">※ 프론트엔드 시연용 로그인입니다. 테스트 학번: 22300253(노트동아리 관리자), 22300272(일반 회원).
-            관리 권한을 직접 선택할 수 없으며, 실제 인증은 추후 서버에서 구현합니다.</p></section>
+        <h1>로그인</h1>
+        <p>한동대학교 Google 계정으로 로그인해 주세요.</p>
+        <a class="btn btn-primary btn-block" id="google-login" href="/oauth2/authorization/google">Google 계정으로 로그인</a>
+        <p class="text-note" style="margin:14px 0 0">학교 이메일(@handong.ac.kr 또는 @handong.edu)만 로그인할 수 있습니다. 학번 및 동아리 등록은 추후 제공됩니다.</p>
+    </section>
 </main>
 <script type="module" src="/assets/js/pages/login.js"></script>
 </body>

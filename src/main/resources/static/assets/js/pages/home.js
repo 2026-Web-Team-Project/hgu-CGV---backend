@@ -1,4 +1,4 @@
-import {getPerformances, getFirstSession, getVenue, niceDate} from '../store.js';
+import {loadUser, getPerformances, getFirstSession, getVenue, niceDate} from '../store.js';
 import {
     renderHeader,
     renderFooter,
@@ -6,6 +6,7 @@ import {
     safe
 } from '../ui.js';
 
+await loadUser();
 renderHeader('home');
 renderFooter();
 const list = document.querySelector('#performance-list'), performances = getPerformances();
