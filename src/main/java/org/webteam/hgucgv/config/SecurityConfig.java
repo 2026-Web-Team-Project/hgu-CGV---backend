@@ -18,32 +18,55 @@ public class SecurityConfig {
     authorizeHttpRequests() : HTTP 요청별 접근 권한을 설정하는 메서드
     auth -> auth : auth라는 설정 객체를 받아서, 그 객체를 이용해 URL별 접근 규칙을 작성하겠다.
      */
-    SecurityFilterChain securityFilterChain(
+    public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             SchoolOidcUserService schoolOidcUserService
     ) throws Exception {
-        http.authorizeHttpRequests(auth->auth
-                /*누구나 접근 가능한 URL*/
+
+        http
+                .authorizeHttpRequests(auth -> auth
+
+                        // 로그인 전에도 접근 가능한 페이지
                         .requestMatchers(
                                 "/",
+                                "/index.html",
+                                "/login.html",
                                 "/error",
                                 "/assets/**",
-                                "/css/**",
-                                "/js/**",
-                                "/images/**",
                                 "/favicon.ico"
                         ).permitAll()
-                /*관리자만 접근할 수 있는 URL + ClubAdmin을 통한 권한 검사가 추가로 필요하다는 주석 작성*/
-                /*나머지 URL은 로그인이 필요*/
-                        .anyRequest().authenticated()
-                /*Google OAuth2/OIDC 로그인을 기본 설정으로 활성화*/
-        ).oauth2Login(oauth2 -> oauth2
-                .userInfoEndpoint(userInfo -> userInfo
-                        .oidcUserService(schoolOidcUserService)
-                )
-        );
 
-        // HttpSecurity에 작성한 보안 규칙을 바탕으로 실제 SecurityFilterChain 객체를 생성해서 반환
+                        // 나머지 페이지는 로그인 필요
+                        .anyRequest().authenticated()
+                )
+
+                // Google OAuth2 로그인
+                .oauth2Login(oauth2 -> oauth2
+
+                        // 직접 만든 로그인 페이지 사용
+                        .loginPage("/login.html")
+
+                        // 로그인 실패 시
+                        .failureUrl("/login.html?error")
+
+                        // 기존 학교 이메일 검증 유지
+                        .userInfoEndpoint(userInfo -> userInfo
+                                .oidcUserService(schoolOidcUserService)
+                        )
+                )
+
+                // 로그아웃 설정
+                .logout(logout -> logout
+
+                        // 로그아웃 처리 주소
+                        .logoutUrl("/logout")
+
+                        // 로그아웃 성공 후 이동할 주소
+                        .logoutSuccessUrl("/login.html?logout")
+
+                        .permitAll()
+                );
+
         return http.build();
     }
 }

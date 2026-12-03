@@ -76,4 +76,9 @@ public class PageController {
         model.addAttribute("tossClientKey", tossClientKey);
         return "paymenttest";
     }
+
+    @GetMapping("/logout-confirm")
+    public String logoutConfirm() {
+        return "logout-confirm";
+    }
 }
