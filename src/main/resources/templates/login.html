@@ -1,22 +1,122 @@
+
 <!doctype html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Google 로그인 | HANDONG CLUBBOX</title>
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>로그인 | HANDONG CLUBBOX</title>
+
+    <link rel="stylesheet"
+          href="/assets/css/style.css">
+
+    <style>
+        .login-message {
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin: 18px 0;
+            text-align: center;
+        }
+
+        .login-message-success {
+            background: #e8f7ee;
+            color: #24795c;
+            border: 1px solid #b9dfc9;
+        }
+
+        .login-message-error {
+            background: #fff0f0;
+            color: #b13d3d;
+            border: 1px solid #ebc2c2;
+        }
+    </style>
 </head>
+
 <body>
+
 <div id="site-header"></div>
+
 <main class="auth-page">
+
     <section class="panel auth-card">
-        <div class="eyebrow">HANDONG CLUBBOX</div>
+
+        <div class="eyebrow">
+            HANDONG CLUBBOX
+        </div>
+
         <h1>로그인</h1>
-        <p>한동대학교 Google 계정으로 로그인해 주세요.</p>
-        <a class="btn btn-primary btn-block" id="google-login" href="/oauth2/authorization/google">Google 계정으로 로그인</a>
-        <p class="text-note" style="margin:14px 0 0">학교 이메일(@handong.ac.kr 또는 @handong.edu)만 로그인할 수 있습니다. 학번 및 동아리 등록은 추후 제공됩니다.</p>
+
+        <p>
+            한동대학교 Google 계정으로 로그인해 주세요.
+        </p>
+
+        <!-- 로그아웃 완료 / 로그인 실패 메시지 -->
+        <div id="login-message"
+             class="login-message"
+             hidden>
+        </div>
+
+        <!-- Google 로그인 버튼 -->
+        <a class="btn btn-primary btn-block"
+           id="google-login"
+           href="/oauth2/authorization/google">
+            Google 계정으로 로그인
+        </a>
+
+        <p class="text-note"
+           style="margin:14px 0 0">
+            학교 이메일(@handong.ac.kr 또는 @handong.edu)만
+            로그인할 수 있습니다.
+        </p>
+
     </section>
+
 </main>
-<script type="module" src="/assets/js/pages/login.js"></script>
+
+<!-- 기존 로그인 JavaScript -->
+<script type="module"
+        src="/assets/js/pages/login.js">
+</script>
+
+<!-- 로그인 결과에 따라 메시지 변경 -->
+<script>
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const message = document.querySelector(
+        '#login-message'
+    );
+
+    // 1. 로그아웃 성공
+    if (params.has('logout')) {
+
+        message.hidden = false;
+
+        message.className =
+            'login-message login-message-success';
+
+        message.textContent =
+            '정상적으로 로그아웃되었습니다.';
+
+    }
+
+    // 2. 로그인 실패
+    else if (params.has('error')) {
+
+        message.hidden = false;
+
+        message.className =
+            'login-message login-message-error';
+
+        message.textContent =
+            '로그인에 실패했습니다. ' +
+            '한동대학교 계정을 확인한 후 다시 시도해 주세요.';
+
+    }
+</script>
+
 </body>
 </html>

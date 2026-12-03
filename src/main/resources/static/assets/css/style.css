@@ -1958,3 +1958,58 @@ h3 {
         text-align: left;
     }
 }
+
+
+/* 로그아웃 확인 화면 */
+
+.logout-card {
+    text-align: center;
+}
+
+.logout-card h1 {
+    font-size: 26px;
+}
+
+.logout-card p {
+    line-height: 1.8;
+    margin: 20px 0 30px;
+}
+
+.logout-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.logout-actions > a,
+.logout-actions > form {
+    flex: 1;
+}
+
+.logout-actions button {
+    width: 100%;
+}
+
+
+/* 로그인 상태 안내 */
+
+.login-message {
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin: 18px 0;
+    text-align: center;
+}
+
+.login-message-success {
+    background: #e8f7ee;
+    color: #24795c;
+    border: 1px solid #b9dfc9;
+}
+
+.login-message-error {
+    background: #fff0f0;
+    color: #b13d3d;
+    border: 1px solid #ebc2c2;
+}
+
