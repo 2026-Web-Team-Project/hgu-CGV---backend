@@ -44,6 +44,9 @@ public class User {
     @JoinColumn(name = "club_id")
     private Club club;
 
+    @Column(name = "student_id", length = 20, unique = true, nullable = false)
+    private String studentId;
+
     protected User() {
     }
 
@@ -58,10 +61,36 @@ public class User {
         this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public String getGoogleSub() { return googleSub; }
-    public String getSchoolEmail() { return schoolEmail; }
-    public String getName() { return name; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public Long getId() {
+        return id;
+    }
 
+    public String getGoogleSub() {
+        return googleSub;
+    }
+
+    public String getSchoolEmail() {
+        return schoolEmail;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public Club getClub() {
+        return club;
+    }
+
+    public String getStudentId() {
+        return studentId;
+    }
+
+    public void additionProfile(String studentId, Club club){
+        this.studentId = studentId;
+        this.club = club;
+    }
 }
