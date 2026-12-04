@@ -2,18 +2,33 @@ package org.webteam.hgucgv.controller;
 // 본인의 실제 package 이름으로 변경
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.webteam.hgucgv.club.dto.ClubResponse;
+import org.webteam.hgucgv.club.service.ClubService;
+import org.webteam.hgucgv.user.dto.UserResponse;
+import org.webteam.hgucgv.user.service.UserService;
+
+import java.util.List;
 
 @Controller
 public class PageController {
 
     // Toss 결제위젯 클라이언트 키 (test_gck_...). 환경변수 TOSS_CLIENT_KEY 로 받는다.
     private final String tossClientKey;
+    private final UserService userService;
+    private final ClubService clubService;
 
-    public PageController(@Value("${toss.client-key:}") String tossClientKey) {
+    public PageController(
+            @Value("${toss.client-key:}") String tossClientKey,
+            UserService userService,
+            ClubService clubService) {
         this.tossClientKey = tossClientKey;
+        this.userService = userService;
+        this.clubService = clubService;
     }
 
     // 메인 화면
@@ -44,7 +59,14 @@ public class PageController {
 
     // 마이페이지
     @GetMapping("/mypage.html")
-    public String mypage() {
+    public String mypage(@AuthenticationPrincipal OidcUser oidcUser, Model model)
+    {
+        String googleSub = oidcUser.getSubject();
+        UserResponse user = userService.getMyInfo(googleSub);
+        if (user.studentId() == null) {
+            return "redirect:/profile-setup.html";
+        }
+        model.addAttribute("user", user);
         return "mypage";
     }
 
@@ -83,7 +105,27 @@ public class PageController {
     }
 
     @GetMapping("/profile-setup.html")
-    public String profileSetupPage() {
+    public String profileSetupPage(Model model) {
+        List<ClubResponse> clubs = clubService.findAllClub();
+
+        model.addAttribute("clubs", clubs);
+
         return "profile-setup";
+    }
+
+    /*
+    로그인 성공 시 defaultSuccessUrl로부터 요청을 받는다.
+    @AuthenticationPrincipal을 통해 security가 loadUser로 받은 oidcUser을 이용
+     */
+    @GetMapping("/auth/entry")
+    public String authEntry(@AuthenticationPrincipal OidcUser oidcUser){
+        String googleSub = oidcUser.getSubject();
+        UserResponse user = userService.getMyInfo(googleSub);
+
+        if(user.studentId() == null){
+            return "redirect:/profile-setup.html";
+        }
+
+        return "redirect:/mypage.html";
     }
 }
