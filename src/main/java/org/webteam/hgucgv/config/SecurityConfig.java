@@ -23,9 +23,7 @@ public class SecurityConfig {
             SchoolOidcUserService schoolOidcUserService
     ) throws Exception {
 
-        http
-                .authorizeHttpRequests(auth -> auth
-
+        http.authorizeHttpRequests(auth -> auth
                         // 로그인 전에도 접근 가능한 페이지
                         .requestMatchers(
                                 "/",
@@ -35,35 +33,35 @@ public class SecurityConfig {
                                 "/assets/**",
                                 "/favicon.ico"
                         ).permitAll()
-
                         // 나머지 페이지는 로그인 필요
                         .anyRequest().authenticated()
                 )
-
                 // Google OAuth2 로그인
+                /*
+                1. 로그인 클릭 -> login.html로 이동
+                2. Google 계정으로 로그인 클릭시 @GetMapping("/oauth2/authorization/google") 요청을 보낸다.
+                3. 해당 요청은 Spring Security 가 받는다. .oauth2Login 으로 Spring Security가 OAuth2 로그인 과정을 처리
+                4. 로그인 인증 처리
+
+                .loginPage("/login.html") : 로그인 시 해당 페이지로 넘어가고 실패한다면 .failureUrl("/login.html?error") 로 넘어간다.
+                .userInfoEndpoint : 구글 로그인 인증후 사용자 정보 처리할 서비스
+                .defaultSuccessUrl : 로그인 성공시 갈 주소
+                 */
                 .oauth2Login(oauth2 -> oauth2
-
-                        // 직접 만든 로그인 페이지 사용
                         .loginPage("/login.html")
-
-                        // 로그인 실패 시
                         .failureUrl("/login.html?error")
-
-                        // 기존 학교 이메일 검증 유지
                         .userInfoEndpoint(userInfo -> userInfo
                                 .oidcUserService(schoolOidcUserService)
                         )
+                        .defaultSuccessUrl("/auth/entry", true)
                 )
 
                 // 로그아웃 설정
                 .logout(logout -> logout
-
                         // 로그아웃 처리 주소
                         .logoutUrl("/logout")
-
                         // 로그아웃 성공 후 이동할 주소
                         .logoutSuccessUrl("/login.html?logout")
-
                         .permitAll()
                 );
 
