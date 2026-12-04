@@ -1,15 +1,19 @@
 package org.webteam.hgucgv.controller;
 
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
+import org.webteam.hgucgv.dto.MyReservationResponse;
 import org.webteam.hgucgv.dto.PaymentConfirmRequest;
 import org.webteam.hgucgv.dto.ReservationRequest;
 import org.webteam.hgucgv.dto.ReservationResponse;
 import org.webteam.hgucgv.dto.SeatResponse;
 import org.webteam.hgucgv.payment.service.PaymentService;
+import org.webteam.hgucgv.user.entity.User;
+import org.webteam.hgucgv.user.repository.UserRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,6 +27,7 @@ import java.util.Map;
  *   GET  /api/sessions/lookup?title=&startAt=  화면의 공연명+시작 시각 → DB 회차 id, 가격
  *   GET  /api/sessions/{sessionId}/seats       회차 좌석 목록
  *   POST /api/reservations                     예매 생성 (좌석 10분 확보 + orderId 발급)
+ *   GET  /api/reservations/me                  내 예매 내역 (마이페이지)
  *   POST /api/payments/confirm                 Toss 결제 승인
  *   POST /api/payments/{orderId}/fail          결제 실패/중단 → 좌석 반납
  *   POST /api/payments/{orderId}/cancel        결제 취소(환불)
@@ -31,9 +36,11 @@ import java.util.Map;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final UserRepository userRepository;
 
-    public PaymentController(PaymentService paymentService) {
+    public PaymentController(PaymentService paymentService, UserRepository userRepository) {
         this.paymentService = paymentService;
+        this.userRepository = userRepository;
     }
 
     // 공연 화면이 아직 localStorage 데모라서, 공연명 + 시작 시각으로 DB 회차를 찾는 임시 API
@@ -50,13 +57,28 @@ public class PaymentController {
     /*
      * 예매 생성. body: { "sessionId": 1, "seatIds": [10, 11] }
      * 응답 { reservationId, orderId, amount, status: "PENDING_PAYMENT" } 으로 프론트가 Toss 결제창을 띄운다.
-     * 로그인(OAuth)이 붙으면 세션의 "userId" 로 예약하고, 없으면 시연용 게스트로 예약한다.
+     * Google 로그인 사용자로 예약한다. (로그인 사용자를 DB 에서 못 찾으면 서비스가 시연용 게스트로 예약)
      */
     @PostMapping("/api/reservations")
     @ResponseStatus(HttpStatus.CREATED)
-    public ReservationResponse createReservation(@Valid @RequestBody ReservationRequest request, HttpSession session) {
-        Object userId = session.getAttribute("userId");
-        return paymentService.createReservation(request, userId instanceof Long id ? id : null);
+    public ReservationResponse createReservation(@Valid @RequestBody ReservationRequest request,
+                                                 @AuthenticationPrincipal OidcUser oidcUser) {
+        return paymentService.createReservation(request, loginUserId(oidcUser));
+    }
+
+    // 마이페이지 "내 예매 내역": 로그인한 사용자의 예매 완료/취소 건 목록
+    @GetMapping("/api/reservations/me")
+    public List<MyReservationResponse> myReservations(@AuthenticationPrincipal OidcUser oidcUser) {
+        Long userId = loginUserId(oidcUser);
+        return userId == null ? List.of() : paymentService.getMyReservations(userId);
+    }
+
+    // Google 로그인 정보(sub)로 우리 DB 의 User id 를 찾는다. 로그인 안 했거나 못 찾으면 null
+    private Long loginUserId(OidcUser oidcUser) {
+        if (oidcUser == null) {
+            return null;
+        }
+        return userRepository.findByGoogleSub(oidcUser.getSubject()).map(User::getId).orElse(null);
     }
 
     /*

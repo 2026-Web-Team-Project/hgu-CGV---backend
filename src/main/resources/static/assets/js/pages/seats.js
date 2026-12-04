@@ -31,8 +31,13 @@ const seatsUrl = () => `seats.html?id=${encodeURIComponent(id)}&session=${encode
 
 // ---------- 서버 API ----------
 // 에러 응답은 { code, message } 형태라서 message 를 그대로 Error 로 던진다.
+// POST 등은 Spring Security CSRF 검사를 받으므로 seats.html meta 에 있는 토큰을 헤더로 보낸다.
+const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
 async function api(url, options = {}) {
-    const res = await fetch(url, {headers: {'Content-Type': 'application/json'}, credentials: 'same-origin', ...options});
+    const headers = {'Content-Type': 'application/json'};
+    if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
+    const res = await fetch(url, {headers, credentials: 'same-origin', ...options});
     const text = await res.text();
     let body = null;
     try { body = text ? JSON.parse(text) : null; } catch { body = null; }

@@ -5,6 +5,7 @@ import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.webteam.hgucgv.club.entity.Club;
+import org.webteam.hgucgv.dto.MyReservationResponse;
 import org.webteam.hgucgv.dto.PaymentConfirmRequest;
 import org.webteam.hgucgv.dto.ReservationRequest;
 import org.webteam.hgucgv.dto.ReservationResponse;
@@ -38,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /*
  * 예매 + 결제 비즈니스 로직을 담당하는 서비스.
@@ -367,9 +369,48 @@ public class PaymentService {
     }
 
     /*
+     * 내 예매 내역 (마이페이지).
+     * 결제까지 끝난 예약(CONFIRMED)과 취소된 예약(CANCELLED)만 보여 준다.
+     * 결제 대기·실패·만료 건은 사용자가 예매했다고 볼 수 없어서 뺀다.
+     * 좌석 번호는 예매 당시 기록(seatCodeSnapshot)을 쓴다.
+     */
+    @Transactional(readOnly = true)
+    public List<MyReservationResponse> getMyReservations(Long userId) {
+        List<Reservation> reservations = em.createQuery(
+                        "select r from Reservation r join fetch r.performanceSession s join fetch s.performance p join fetch p.club "
+                                + "where r.user.id = :userId and r.status in :statuses order by r.createdAt desc",
+                        Reservation.class)
+                .setParameter("userId", userId)
+                .setParameter("statuses", List.of(ReservationStatus.CONFIRMED, ReservationStatus.CANCELLED))
+                .getResultList();
+        if (reservations.isEmpty()) {
+            return List.of();
+        }
+
+        // 예약마다 좌석을 따로 조회하면 N+1 이 되니까 한 번에 가져와서 예약 id 로 묶는다.
+        Map<Long, List<String>> seatsByReservation = em.createQuery(
+                        "select rs from ReservationSeat rs where rs.reservation in :reservations order by rs.seatCodeSnapshot",
+                        ReservationSeat.class)
+                .setParameter("reservations", reservations)
+                .getResultList().stream()
+                .collect(Collectors.groupingBy(rs -> rs.getReservation().getId(),
+                        Collectors.mapping(ReservationSeat::getSeatCodeSnapshot, Collectors.toList())));
+
+        return reservations.stream().map(r -> {
+            PerformanceSession s = r.getPerformanceSession();
+            Performance p = s.getPerformance();
+            return new MyReservationResponse(
+                    r.getId(), p.getTitle(), p.getClub().getName(), p.getVenue(),
+                    s.getSessionNo(), s.getStartAt(),
+                    seatsByReservation.getOrDefault(r.getId(), List.of()),
+                    r.getTotalAmount(), r.getStatus(), r.getCreatedAt());
+        }).toList();
+    }
+
+    /*
      * 예매하는 사용자.
-     * Google 로그인이 붙으면 로그인 성공 시 HttpSession 에 "userId" 를 넣어 두면 그 사용자로 예약된다.
-     * 아직 로그인 기능이 없어서 세션에 userId 가 없으면 시연용 게스트 계정으로 예약한다.
+     * 컨트롤러가 Google 로그인 사용자(googleSub)로 찾은 User id 를 넘겨 주면 그 사용자로 예약된다.
+     * id 가 없으면(로그인 정보로 사용자를 못 찾은 경우) 시연용 게스트 계정으로 예약한다.
      */
     private User currentUser(Long loginUserId) {
         if (loginUserId != null) {
