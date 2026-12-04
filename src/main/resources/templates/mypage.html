@@ -1,19 +1,24 @@
-
 <!doctype html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
+
     <title>마이페이지 | HANDONG CLUBBOX</title>
-    <link rel="stylesheet" href="/assets/css/style.css">
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/style.css}">
 </head>
+
 <body>
 
 <div id="site-header"></div>
 
 <main class="container my-layout">
 
+    <!-- 사이드 메뉴 -->
     <aside class="side-menu">
         <h1>마이페이지</h1>
 
@@ -27,49 +32,119 @@
     </aside>
 
     <div>
-        <!-- 로그인 사용자 정보 -->
-        <div id="profile"></div>
 
-        <!-- 새롭게 추가한 공연 등록 영역 -->
+        <!-- 1. 로그인 사용자 정보 -->
+        <div id="profile">
+
+            <section class="panel profile">
+
+                <div class="avatar">
+                    <span th:text="${#strings.substring(user.name, 0, 1)}">
+                        U
+                    </span>
+                </div>
+
+                <div>
+                    <h2 th:text="${user.name}">
+                        사용자 이름
+                    </h2>
+
+                    <p>
+                        <span th:text="${user.studentId}">
+                            학번
+                        </span>
+                        · 한동대학교
+                    </p>
+
+                    <p th:text="${user.schoolEmail}">
+                        학교 이메일
+                    </p>
+
+                    <p th:if="${user.clubId != null}">
+                        소속 동아리:
+                        <span th:text="${user.clubName}">
+                            동아리명
+                        </span>
+                    </p>
+
+                    <p th:if="${user.clubId == null}">
+                        소속 동아리 없음
+                    </p>
+                </div>
+                    <a th:href="@{/logout-confirm}"
+                       class="btn btn-outline btn-sm">
+                        로그아웃
+                    </a>
+
+                <div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- 2. 내 동아리 공연 -->
         <section id="club-performance-section"
                  class="panel club-manage-card">
 
             <div class="club-manage-copy">
-                <span class="club-manage-kicker">MY CLUB</span>
+
+                <span class="club-manage-kicker">
+                    MY CLUB
+                </span>
+
                 <h2>내 동아리 공연</h2>
 
                 <p class="muted"
-                   id="club-performance-description">
+                   id="club-performance-description"
+                   th:text="${user.clubName != null
+                       ? '소속 동아리: ' + user.clubName
+                       : '소속 동아리가 등록되지 않았습니다.'}">
                     소속 동아리 정보를 확인하고 있습니다.
                 </p>
+
             </div>
 
             <div class="club-manage-actions"
                  id="club-performance-actions">
+
                 <button class="btn btn-primary"
-                        type="button" disabled>
+                        type="button"
+                        disabled>
                     공연 등록하기
                 </button>
+
             </div>
+
         </section>
 
-        <!-- 기존 예매 내역 영역 -->
-        <div class="list-heading" id="reservation-heading">
+
+        <!-- 3. 내 예매 내역 -->
+        <div class="list-heading"
+             id="reservation-heading">
+
             <h2>내 예매 내역</h2>
+
             <p class="muted">
                 예약한 공연의 좌석을 확인하거나
                 예매를 취소할 수 있습니다.
             </p>
+
         </div>
 
         <div id="reservation-list"></div>
+
     </div>
+
 </main>
 
 <div id="site-footer"></div>
 
 <script type="module"
-        src="/assets/js/pages/mypage.js"></script>
+        th:src="@{/assets/js/pages/mypage.js}">
+</script>
 
 </body>
 </html>
