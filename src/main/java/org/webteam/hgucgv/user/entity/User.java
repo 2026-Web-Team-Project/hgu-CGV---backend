@@ -44,7 +44,7 @@ public class User {
     @JoinColumn(name = "club_id")
     private Club club;
 
-    @Column(name = "student_id", length = 20, unique = true, nullable = false)
+    @Column(name = "student_id", length = 20, unique = true)
     private String studentId;
 
     protected User() {
@@ -87,7 +87,7 @@ public class User {
         return studentId;
     }
 
-    public void additionProfile(String studentId, Club club){
+    public void completeProfile(String studentId, Club club){
         this.studentId = studentId;
         this.club = club;
     }

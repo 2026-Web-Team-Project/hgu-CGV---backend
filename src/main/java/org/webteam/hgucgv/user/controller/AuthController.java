@@ -1,11 +1,18 @@
 package org.webteam.hgucgv.user.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.webteam.hgucgv.user.dto.UserProfileRequest;
 import org.webteam.hgucgv.user.dto.UserResponse;
 import org.webteam.hgucgv.user.service.UserService;
+
+import java.net.URI;
 
 @RestController
 public class AuthController {
@@ -36,4 +43,49 @@ public class AuthController {
 
         return userService.getMyInfo(googleSub);
     }
+
+    @PostMapping("/auth/profile")
+    public UserResponse completeProfile(
+            @AuthenticationPrincipal OidcUser oidcUser,
+            @RequestBody UserProfileRequest request
+    ){
+        String googleSub = oidcUser.getSubject();
+
+        return userService.completeProfile(
+                googleSub,
+                request.studentId(),
+                request.clubId()
+        );
+    }
+
+
+    @GetMapping("/auth/entry")
+    public ResponseEntity<Void> authEntry(
+            @AuthenticationPrincipal OidcUser oidcUser
+    ) {
+        // 1. 현재 Google 로그인 사용자 식별
+        String googleSub = oidcUser.getSubject();
+
+        // 2. DB에서 사용자 정보 조회
+        UserResponse user = userService.getMyInfo(googleSub);
+
+        // 3. 학번 등록 여부 확인
+        String redirectUrl;
+
+        if (user.studentId() == null) {
+            // 추가 정보 미등록 사용자
+            redirectUrl = "/profile-setup.html";
+        } else {
+            // 추가 정보 등록 완료 사용자
+            redirectUrl = "/mypage.html";
+        }
+
+        // 4. 해당 페이지로 이동
+        return ResponseEntity
+                .status(HttpStatus.FOUND)
+                .location(URI.create(redirectUrl))
+                .build();
+    }
+
+
 }
