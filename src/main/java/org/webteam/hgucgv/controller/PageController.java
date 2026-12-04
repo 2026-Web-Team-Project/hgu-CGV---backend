@@ -81,4 +81,9 @@ public class PageController {
     public String logoutConfirm() {
         return "logout-confirm";
     }
+
+    @GetMapping("/profile-setup.html")
+    public String profileSetupPage() {
+        return "profile-setup";
+    }
 }
