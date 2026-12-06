@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
+    <!-- Spring Security CSRF 토큰: 예매 취소(POST) 요청 헤더에 실어 보내야 403 이 안 난다 -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>마이페이지 | HANDONG CLUBBOX</title>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>

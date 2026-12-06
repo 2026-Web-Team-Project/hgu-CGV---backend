@@ -1,5 +1,5 @@
 import {loadUser, niceDate} from '../store.js';
-import {renderHeader, renderFooter, requireUser, icon, safe} from '../ui.js';
+import {renderHeader, renderFooter, requireUser, icon, safe, toast, confirmDialog} from '../ui.js';
 
 await loadUser();
 const user = requireUser();
@@ -102,7 +102,40 @@ async function renderReservations() {
             </div>
             <div class="reservation-actions">
                 <span class="status ${cancelled ? 'cancelled' : 'confirmed'}">${cancelled ? '예매 취소' : '예매 완료'}</span>
+                ${cancelled ? '' : `<button class="btn btn-outline btn-sm" data-cancel="${r.reservationId}">취소하기</button>`}
             </div>
         </article>`;
     }).join('');
+
+    list.querySelectorAll('[data-cancel]').forEach(btn => btn.addEventListener('click', () => {
+        const target = items.find(r => String(r.reservationId) === btn.dataset.cancel);
+        const paid = Number(target?.amount) > 0;
+        confirmDialog(`이 예매를 취소하시겠습니까?${paid ? ' 결제 금액은 환불됩니다.' : ''} 취소하면 좌석을 다른 사람이 예매할 수 있습니다.`, async () => {
+            btn.disabled = true;
+            try {
+                await cancelReservation(btn.dataset.cancel);
+                toast(paid ? '예매가 취소되고 결제가 환불되었습니다.' : '예매가 취소되었습니다.');
+                renderReservations();
+            } catch (e) {
+                btn.disabled = false;
+                toast(e.message, 'error');
+            }
+        }, '예매 취소');
+    }));
+}
+
+// POST /api/reservations/{id}/cancel — 서버가 본인 예매인지 확인한 뒤 환불 + 좌석 반납
+async function cancelReservation(reservationId) {
+    const headers = {'Accept': 'application/json'};
+    const token = document.querySelector('meta[name="_csrf"]')?.content;
+    const header = document.querySelector('meta[name="_csrf_header"]')?.content;
+    if (token && header) headers[header] = token;
+    const res = await fetch(`/api/reservations/${encodeURIComponent(reservationId)}/cancel`, {
+        method: 'POST', credentials: 'same-origin', headers
+    });
+    if (!res.ok) {
+        let message = `예매 취소에 실패했습니다. (${res.status})`;
+        try { message = (await res.json()).message || message; } catch { /* JSON 아님 */ }
+        throw new Error(message);
+    }
 }

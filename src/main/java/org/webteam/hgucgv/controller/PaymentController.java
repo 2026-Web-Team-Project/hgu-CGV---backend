@@ -28,6 +28,7 @@ import java.util.Map;
  *   GET  /api/sessions/{sessionId}/seats       회차 좌석 목록
  *   POST /api/reservations                     예매 생성 (좌석 10분 확보 + orderId 발급)
  *   GET  /api/reservations/me                  내 예매 내역 (마이페이지)
+ *   POST /api/reservations/{id}/cancel         내 예매 취소 (본인 확인 후 환불 + 좌석 반납)
  *   POST /api/payments/confirm                 Toss 결제 승인
  *   POST /api/payments/{orderId}/fail          결제 실패/중단 → 좌석 반납
  *   POST /api/payments/{orderId}/cancel        결제 취소(환불)
@@ -71,6 +72,17 @@ public class PaymentController {
     public List<MyReservationResponse> myReservations(@AuthenticationPrincipal OidcUser oidcUser) {
         Long userId = loginUserId(oidcUser);
         return userId == null ? List.of() : paymentService.getMyReservations(userId);
+    }
+
+    // 마이페이지 예매 취소: 본인 예매만 취소된다. 유료면 Toss 환불까지, 무료면 좌석만 반납
+    @PostMapping("/api/reservations/{reservationId}/cancel")
+    public ReservationResponse cancelMyReservation(@PathVariable Long reservationId,
+                                                   @AuthenticationPrincipal OidcUser oidcUser) {
+        Long userId = loginUserId(oidcUser);
+        if (userId == null) {
+            throw new IllegalArgumentException("로그인이 필요합니다.");
+        }
+        return paymentService.cancelMyReservation(reservationId, userId);
     }
 
     // Google 로그인 정보(sub)로 우리 DB 의 User id 를 찾는다. 로그인 안 했거나 못 찾으면 null
