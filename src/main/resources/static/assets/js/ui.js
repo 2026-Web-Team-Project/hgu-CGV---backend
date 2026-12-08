@@ -92,7 +92,7 @@ export async function renderHeader(active = '') {
                     ${user ? `
                         <a class="${active === 'mypage' ? 'active' : ''}"
                            href="/mypage.html">
-                            내 예매 내역
+                            마이 페이지
                         </a>
                     ` : ''}
 

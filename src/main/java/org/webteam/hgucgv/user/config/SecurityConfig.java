@@ -1,4 +1,4 @@
-package org.webteam.hgucgv.config;
+package org.webteam.hgucgv.user.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
