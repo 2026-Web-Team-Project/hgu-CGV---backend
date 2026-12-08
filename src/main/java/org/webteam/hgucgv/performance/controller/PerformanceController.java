@@ -2,11 +2,15 @@ package org.webteam.hgucgv.performance.controller;
 
 import jakarta.validation.Valid;
 
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 
@@ -15,8 +19,13 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import org.webteam.hgucgv.Attachment.entity.Attachment;
+import org.webteam.hgucgv.Attachment.service.FileStorageService;
 import org.webteam.hgucgv.performance.dto.PerformanceForm;
 import org.webteam.hgucgv.performance.dto.PerformanceResponse;
+import org.webteam.hgucgv.performance.entity.Performance;
+import org.webteam.hgucgv.performance.entity.PerformanceStatus;
+import org.webteam.hgucgv.performance.repository.PerformanceRepository;
 import org.webteam.hgucgv.performance.service.PerformanceService;
 
 import org.webteam.hgucgv.user.dto.UserResponse;
@@ -29,13 +38,19 @@ public class PerformanceController {
 
     private final PerformanceService performanceService;
     private final UserService userService;
+    private final PerformanceRepository performanceRepository;
+    private final FileStorageService fileStorageService;
 
     public PerformanceController(
             PerformanceService performanceService,
-            UserService userService
+            UserService userService,
+            PerformanceRepository performanceRepository,
+            FileStorageService fileStorageService
     ) {
         this.performanceService = performanceService;
         this.userService = userService;
+        this.performanceRepository = performanceRepository;
+        this.fileStorageService = fileStorageService;
     }
 
 
@@ -68,18 +83,6 @@ public class PerformanceController {
         UserResponse user = getClubUser(oidcUser);
 
         if (errors.hasErrors()) {
-            prepareFormModel(model, user, form);
-            return "performance/form";
-        }
-
-        // 포스터 업로드는 아직 미구현
-        if (poster != null && !poster.isEmpty()) {
-            model.addAttribute(
-                    "formError",
-                    "현재 공연 포스터 업로드는 준비 중입니다. " +
-                            "포스터 없이 먼저 등록해 주세요."
-            );
-
             prepareFormModel(model, user, form);
             return "performance/form";
         }
@@ -296,5 +299,44 @@ public class PerformanceController {
     @ResponseBody
     public PerformanceResponse detailApi(@PathVariable Long id) {
         return performanceService.findOpenDetail(id);
+    }
+
+    // 공연 포스터를 브라우저에 이미지로 전달
+    @GetMapping("/assets/performance-posters/{id}")
+    @ResponseBody
+    @Transactional(readOnly = true)
+    public ResponseEntity<Resource> poster(@PathVariable Long id) {
+
+        Performance performance = performanceRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "공연이 존재하지 않습니다."
+                ));
+
+        if (performance.getStatus() != PerformanceStatus.OPEN
+                || performance.getPoster() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "포스터가 없습니다."
+            );
+        }
+
+        Attachment attachment = performance.getPoster();
+
+        String contentType = attachment.getContentType();
+
+        if (!List.of("image/jpeg", "image/png", "image/gif")
+                .contains(contentType)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                    "이미지 파일이 아닙니다."
+            );
+        }
+
+        Resource resource = fileStorageService.load(attachment);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(contentType))
+                .body(resource);
     }
 }

@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.webteam.hgucgv.Attachment.entity.Attachment;
+import org.webteam.hgucgv.Attachment.repository.AttachmentRepository;
+import org.webteam.hgucgv.Attachment.service.FileStorageService;
 import org.webteam.hgucgv.performance.dto.*;
 import org.webteam.hgucgv.performance.entity.Performance;
 import org.webteam.hgucgv.performance.entity.PerformanceSession;
@@ -16,10 +19,12 @@ import org.webteam.hgucgv.performance.repository.PerformanceRepository;
 import org.webteam.hgucgv.performance.repository.PerformanceSessionRepository;
 import org.webteam.hgucgv.user.entity.User;
 import org.webteam.hgucgv.user.repository.UserRepository;
-import java.time.LocalDate;
+
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
+
+import org.webteam.hgucgv.reservation.entity.SessionSeat;
 
 @Service
 public class PerformanceService {
@@ -27,15 +32,21 @@ public class PerformanceService {
     private final PerformanceRepository performanceRepository;
     private final PerformanceSessionRepository sessionRepository;
     private final UserRepository userRepository;
+    private final AttachmentRepository attachmentRepository;
+    private final FileStorageService fileStorageService;
 
     public PerformanceService(
             PerformanceRepository performanceRepository,
             PerformanceSessionRepository sessionRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            AttachmentRepository attachmentRepository,
+            FileStorageService fileStorageService
     ) {
         this.performanceRepository = performanceRepository;
         this.sessionRepository = sessionRepository;
         this.userRepository = userRepository;
+        this.attachmentRepository = attachmentRepository;
+        this.fileStorageService = fileStorageService;
     }
 
     @PersistenceContext
@@ -67,23 +78,6 @@ public class PerformanceService {
             );
         }
 
-        // --------------------------------------
-        // 3. 포스터 저장 임시 제한
-        // --------------------------------------
-        // 기존 attachments 테이블은
-        // post_id를 필수로 요구하기 때문에
-        // 공연 포스터 저장 구조와 충돌한다.
-        //
-        // 지금은 포스터를 무시하고 저장하지 않고,
-        // 사용자가 업로드한 경우 오류를 반환한다.
-        // --------------------------------------
-
-        if (poster != null && !poster.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "현재 공연 포스터 업로드 기능은 준비 중입니다."
-            );
-        }
-
         // 공연 객체 생성 and 저장
         Performance performance = new Performance(
                 user.getClub(),
@@ -98,16 +92,31 @@ public class PerformanceService {
         int sessionNo = 1;
         // 회차 정보에 대한 정보 저장
         for (PerformanceSessionForm sessionForm : form.getSessions()) {
-
             PerformanceSession session = new PerformanceSession(
                     performance,
                     sessionNo++,
                     sessionForm.getStartAt()
             );
-
             sessionRepository.save(session);
-
             performance.getSessions().add(session);
+
+        // 모든 공연 회차에 동일한 좌석 60개 생성
+            for (char row = 'A'; row <= 'F'; row++) {
+                for (int number = 1; number <= 10; number++) {
+
+                    String seatCode = "" + row + number;
+
+                    em.persist(new SessionSeat(session, seatCode));
+                }
+            }
+
+        }
+
+        // 포스터가 있으면 저장
+        if (poster != null && !poster.isEmpty()) {
+            Attachment attachment = fileStorageService.store(poster);
+            attachmentRepository.save(attachment);
+            performance.replacePoster(attachment);
         }
 
         return new PerformanceResponse(performance);
@@ -119,7 +128,7 @@ public class PerformanceService {
         List<Performance> performances = performanceRepository.findByStatus(PerformanceStatus.OPEN);
 
         return performances.stream()
-                .map(PerformanceResponse :: new)
+                .map(PerformanceResponse::new)
                 .toList();
     }
 
@@ -359,5 +368,6 @@ public class PerformanceService {
                 PerformanceStatus.CANCELLED
         );
     }
+
 
 }

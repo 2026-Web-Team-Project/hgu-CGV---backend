@@ -20,7 +20,8 @@ public record PerformanceResponse(
         LocalDate firstDate,
         LocalDate lastDate,
         int sessionCount,
-        List<PerformanceSessionResponse> sessions
+        List<PerformanceSessionResponse> sessions,
+        String posterUrl
 ) {
 
     public PerformanceResponse(Performance pf) {
@@ -44,7 +45,7 @@ public record PerformanceResponse(
                 pf.getSessions().size(),
                 pf.getSessions().stream()
                         .map(PerformanceSessionResponse::new)
-                        .toList()
-        );
+                        .toList(),
+                pf.getPoster() == null ? null : "/assets/performance-posters/" + pf.getId()        );
     }
 }

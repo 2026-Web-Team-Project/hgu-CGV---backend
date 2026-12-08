@@ -103,8 +103,13 @@
 
         <div class="detail-info">
 
-            <!-- 포스터: 추후 구현 -->
-            <div class="detail-poster detail-poster-placeholder">
+            <img class="detail-poster"
+                 th:if="${performance.posterUrl != null}"
+                 th:src="${performance.posterUrl}"
+                 th:alt="${performance.title + ' 포스터'}">
+
+            <div class="detail-poster detail-poster-placeholder"
+                 th:unless="${performance.posterUrl != null}">
                 HANDONG<br>CLUBBOX
             </div>
 

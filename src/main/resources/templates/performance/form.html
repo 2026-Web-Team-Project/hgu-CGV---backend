@@ -634,6 +634,7 @@
 
                 <!-- 2. 포스터 -->
                 <section class="pf-panel"
+                         th:style="${editMode == true} ? 'display:none' : ''"
                          aria-labelledby="pf-poster-title">
 
                     <h2 id="pf-poster-title">공연 포스터</h2>
@@ -669,14 +670,10 @@
                                    name="poster"
                                    type="file"
                                    accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif"
-                                   disabled>
-
-                            <p class="pf-help">
-                                JPG, PNG, GIF · 최대 10MB
-                            </p>
+                                   >
 
                             <p class="pf-help" id="pf-poster-info">
-                                포스터 업로드는 DB 저장 구조 정리 후 활성화됩니다.
+                                JPG, PNG, GIF · 최대 10MB
                             </p>
 
                         </div>

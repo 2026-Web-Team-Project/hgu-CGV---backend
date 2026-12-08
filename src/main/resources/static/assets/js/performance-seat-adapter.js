@@ -1,9 +1,10 @@
 
+
 const VENUE_TO_LAYOUT = {
-    CHAPEL: 'chapel',
-    AUDITORIUM: 'auditorium',
+    CHAPEL: 'theater',
+    AUDITORIUM: 'theater',
     STUDENT_RESTAURANT_104: 'theater',
-    OTHER: 'chapel'
+    OTHER: 'theater'
 };
 
 const VENUE_NAMES = {

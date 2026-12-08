@@ -49,24 +49,15 @@
         <article class="performance-card"
                  th:each="performance : ${performances}">
 
-            <!-- 포스터 API 연결 전 임시 이미지 영역 -->
+            <img class="poster"
+                 th:if="${performance.posterUrl != null}"
+                 th:src="${performance.posterUrl}"
+                 th:alt="${performance.title + ' 포스터'}">
+
             <div class="poster"
-                 style="
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    background:linear-gradient(
-                        135deg,
-                        #1d2b48,
-                        #34527a
-                    );
-                    color:white;
-                    font-weight:700;
-                    font-size:17px;
-                 ">
-
+                 th:unless="${performance.posterUrl != null}"
+                 style="display:flex;align-items:center;justify-content:center;background:#1d2b48;color:white;font-weight:700;">
                 HANDONG CLUBBOX
-
             </div>
 
             <div class="performance-card-body">
