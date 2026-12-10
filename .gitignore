@@ -18,7 +18,7 @@ bin/
 !**/src/test/**/bin/
 
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -38,17 +38,9 @@ out/
 
 # macOS
 .DS_Store
+**/.DS_Store
 .AppleDouble
 .LSOverride
-
-# IntelliJ IDEA
-.idea/
-*.iml
-out/
-
-# Gradle
-.gradle/
-build/
 
 # Maven
 target/
@@ -60,3 +52,6 @@ target/
 .env
 .env.*
 !.env.example
+
+# Uploaded files
+/uploads/
