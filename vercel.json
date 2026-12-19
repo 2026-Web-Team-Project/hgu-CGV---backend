@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "src/main/resources/static",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "https://hgv-backend.onrender.com/$1"
+    }
+  ]
+}
