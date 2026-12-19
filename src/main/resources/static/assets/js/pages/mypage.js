@@ -1,12 +1,5 @@
-import {loadUser, niceDate} from '../store.js';
-import {renderHeader, renderFooter, requireUser, icon, safe} from '../ui.js';
-
-import {
-    renderHeader,
-    renderFooter,
-    icon,
-    safe
-} from '../ui.js';
+import {niceDate} from '../store.js';
+import {renderHeader, renderFooter, icon, safe, toast, confirmDialog} from '../ui.js';
 
 // ==========================================
 // 1. 공통 헤더와 푸터
@@ -96,6 +89,9 @@ async function renderReservations() {
             </div>
             <div class="reservation-actions">
                 <span class="status ${cancelled ? 'cancelled' : 'confirmed'}">${cancelled ? '예매 취소' : '예매 완료'}</span>
+                ${r.status === 'CONFIRMED'
+                    ? `<button type="button" class="btn btn-danger btn-sm" data-cancel="${safe(r.reservationId)}">예매 취소하기</button>`
+                    : ''}
             </div>
         </article>`;
     }).join('');
