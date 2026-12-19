@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.webteam.hgucgv.user.security.SchoolOidcUserService;
 
 // 이 클래스가 Spring의 설정 정보를 담고 있다는 것을 알려주는 어노테이션
@@ -70,8 +71,21 @@ public class SecurityConfig {
                         // 로그아웃 성공 후 이동할 주소
                         .logoutSuccessUrl("/login.html?logout")
                         .permitAll()
+                )
+
+                // 로그인 안 된 사용자를 /login.html로 보낼 때 상대 주소를 사용
+                // (Vercel 프록시 뒤에서 Render 주소로 튕겨 나가지 않도록)
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(relativeLoginEntryPoint())
                 );
 
         return http.build();
+    }
+
+    private LoginUrlAuthenticationEntryPoint relativeLoginEntryPoint() {
+        LoginUrlAuthenticationEntryPoint entryPoint =
+                new LoginUrlAuthenticationEntryPoint("/login.html");
+        entryPoint.setFavorRelativeUris(true);
+        return entryPoint;
     }
 }
