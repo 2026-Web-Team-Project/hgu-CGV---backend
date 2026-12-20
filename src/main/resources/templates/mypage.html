@@ -6,7 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
-
+    <!-- 예매 취소(POST) 요청에 필요한 CSRF 토큰 -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>마이페이지 | HANDONG CLUBBOX</title>
 
     <link rel="stylesheet"

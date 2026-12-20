@@ -311,6 +311,39 @@ public class PaymentService {
     }
 
     /*
+     * 마이페이지에서 "내" 예매 취소.
+     * 본인 예매인지 먼저 확인하고,
+     *  - 결제가 있는 예매 → cancel() 로 Toss 환불 + 예약 CANCELLED + 좌석 반납
+     *  - 무료(0원) 예매   → 결제가 없으니 예약 CANCELLED + 좌석 반납만
+     */
+    @Transactional
+    public ReservationResponse cancelMyReservation(Long reservationId, Long userId) {
+        Reservation reservation = em.find(Reservation.class, reservationId);
+        if (reservation == null || !reservation.getUser().getId().equals(userId)) {
+            throw new IllegalArgumentException("본인의 예매만 취소할 수 있습니다.");
+        }
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            return ReservationResponse.withoutPayment(reservation);
+        }
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new IllegalStateException("예매 완료된 건만 취소할 수 있습니다: " + reservation.getStatus());
+        }
+
+        List<Payment> payments = em.createQuery(
+                        "select p from Payment p where p.reservation = :reservation and p.status = :status", Payment.class)
+                .setParameter("reservation", reservation)
+                .setParameter("status", PaymentStatus.DONE)
+                .getResultList();
+        if (!payments.isEmpty()) {
+            return cancel(payments.get(0).getOrderId(), "사용자 예매 취소");
+        }
+
+        reservation.cancel();
+        findSeats(reservation).forEach(SessionSeat::release);
+        return ReservationResponse.withoutPayment(reservation);
+    }
+
+    /*
      * 시연용 공연/회차/좌석 데이터 넣기. 앱 시작 시 HgucgvApplication 에서 한 번 호출한다.
      * 공연 목록·상세 화면은 아직 localStorage 데모 데이터(store.js)를 쓰기 때문에,
      * 같은 공연명·날짜·시간·막힌 좌석으로 DB 에도 만들어 둬야 좌석 화면에서 실제 예매/결제가 된다.
